@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMEA Field Marketing Dashboard — Shariq Aziz</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap');
+
+:root {
+  --bg: #f4f2ee;
+  --white: #ffffff;
+  --ink: #0f0f0f;
+  --ink2: #2a2a2a;
+  --muted: #8a8a8a;
+  --border: #e0ddd7;
+  --accent: #d4410b;
+  --accent2: #1a6b3c;
+  --accent3: #1648a0;
+  --yellow: #f5c842;
+  --surface: #ffffff;
+  --surface2: #f9f8f5;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Archivo', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---- HEADER ---- */
+.header {
+  background: var(--ink);
+  color: var(--white);
+  padding: 0 40px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 64px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--white);
+}
+
+.logo span { color: var(--accent); }
+
+.header-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255,255,255,0.15);
+}
+
+.header-subtitle {
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.tab-nav {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-family: 'Archivo', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover { color: rgba(255,255,255,0.75); }
+.tab-btn.active { color: var(--white); border-bottom-color: var(--accent); }
+
+.live-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 24px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(212,65,11,0.4);
+  border-radius: 3px;
+  padding: 4px 10px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: blink 1.8s infinite;
+}
+
+@keyframes blink {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ---- BREADCRUMB ---- */
+.breadcrumb {
+  padding: 14px 40px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breadcrumb strong { color: var(--ink2); }
+
+/* ---- MAIN ---- */
+.main {
+  padding: 32px 40px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ---- SECTION TITLE ---- */
+.section-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+/* ---- KPI STRIP ---- */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 28px;
+  background: var(--white);
+  animation: riseIn 0.5s ease forwards;
+}
+
+.kpi-cell {
+  padding: 22px 24px;
+  border-right: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+}
+
+.kpi-cell:last-child { border-right: none; }
+.kpi-cell:hover { background: var(--surface2); }
+
+.kpi-label {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.kpi-value .unit {
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.kpi-delta {
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.up { color: var(--accent2); }
+.down { color: var(--accent); }
+.neutral { color: var(--muted); }
+
+.kpi-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  transition: width 1s ease;
+}
+
+/* ---- GRID LAYOUTS ---- */
+.grid-row {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.col-3-2 { grid-template-columns: 3fr 2fr; }
+.col-2-1 { grid-template-columns: 2fr 1fr; }
+.col-1-1 { grid-template-columns: 1fr 1fr; }
+.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+.col-1 { grid-template-columns: 1fr; }
+
+/* ---- CARD ---- */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px;
+  animation: riseIn 0.5s ease forwards;
+  opacity: 0;
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.card:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 17px;
+  letter-spacing: 1.5px;
+  color: var(--ink);
+}
+
+.card-sub {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 300;
+  margin-top: 2px;
+  letter-spacing: 0.3px;
+}
+
+.chip {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+
+.chip-red   { color: var(--accent);  border-color: rgba(212,65,11,0.3);  background: rgba(212,65,11,0.06); }
+.chip-green { color: var(--accent2); border-color: rgba(26,107,60,0.3);  background: rgba(26,107,60,0.06); }
+.chip-blue  { color: var(--accent3); border-color: rgba(22,72,160,0.3);  background: rgba(22,72,160,0.06); }
+.chip-grey  { color: var(--muted);   border-color: var(--border);         background: var(--surface2); }
+
+/* ---- CHART CONTAINERS ---- */
+.chart-wrap { position: relative; }
+.chart-wrap.h180 { height: 180px; }
+.chart-wrap.h220 { height: 220px; }
+.chart-wrap.h260 { height: 260px; }
+.chart-wrap.h140 { height: 140px; }
+
+/* ---- EVENT TABLE ---- */
+.event-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.event-table th {
+  text-align: left;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  padding: 0 16px 10px 0;
+  border-bottom: 2px solid var(--ink);
+}
+
+.event-table td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.event-table tr:last-child td { border-bottom: none; }
+.event-table tr:hover td { background: var(--surface2); }
+
+.event-name {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.event-type {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 1px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.s-confirmed  { background: rgba(26,107,60,0.1);  color: var(--accent2); border: 1px solid rgba(26,107,60,0.25); }
+.s-planning   { background: rgba(245,200,66,0.15); color: #8a6a00;        border: 1px solid rgba(245,200,66,0.4); }
+.s-live       { background: rgba(212,65,11,0.1);   color: var(--accent);  border: 1px solid rgba(212,65,11,0.3); }
+.s-completed  { background: var(--surface2);        color: var(--muted);   border: 1px solid var(--border); }
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--ink2);
+}
+
+/* ---- CSAT RING ---- */
+.csat-ring-wrap {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.csat-ring-chart {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+
+.csat-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.csat-score-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.csat-score-sub {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.csat-breakdown {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.csat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+}
+
+.csat-row-label {
+  width: 70px;
+  flex-shrink: 0;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 9px;
+}
+
+.csat-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.csat-fill {
+  height: 100%;
+  border-radius: 1px;
+  background: var(--accent);
+  transition: width 1s ease;
+}
+
+.csat-fill.g { background: var(--accent2); }
+.csat-fill.b { background: var(--accent3); }
+
+.csat-pct {
+  width: 34px;
+  text-align: right;
+  color: var(--ink2);
+  font-weight: 600;
+  font-size: 10px;
+}
+
+/* ---- CAMPAIGN CARDS ---- */
+.campaign-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.campaign-card {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.campaign-card:hover { border-color: var(--ink); transform: translateY(-1px); }
+
+.campaign-card-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--accent);
+}
+
+.campaign-card-accent.g { background: var(--accent2); }
+.campaign-card-accent.b { background: var(--accent3); }
+.campaign-card-accent.y { background: var(--yellow); }
+
+.cc-title {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.cc-sub {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  font-weight: 300;
+}
+
+.cc-stats {
+  display: flex;
+  gap: 16px;
+}
+
+.cc-stat-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.cc-stat-lbl {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+/* ---- FEEDBACK SURVEY ---- */
+.survey-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.survey-item {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.2s;
+}
+
+.survey-item:hover { border-color: var(--ink); }
+
+.survey-name {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.survey-meta {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-weight: 300;
+}
+
+.survey-metrics {
+  display: flex;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.survey-metric-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  text-align: right;
+  color: var(--ink);
+}
+
+.survey-metric-lbl {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: right;
+}
+
+.nps-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.nps-ring.high { border-color: var(--accent2); color: var(--accent2); }
+.nps-ring.mid  { border-color: var(--yellow);  color: #8a6a00; }
+.nps-ring.low  { border-color: var(--accent);  color: var(--accent); }
+
+/* ---- LINKEDIN CONTENT TRACKER ---- */
+.linkedin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.linkedin-table th {
+  text-align: left;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  padding: 0 12px 10px 0;
+  border-bottom: 2px solid var(--ink);
+}
+
+.linkedin-table td {
+  padding: 11px 12px 11px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.linkedin-table tr:last-child td { border-bottom: none; }
+
+.post-title { font-weight: 600; font-size: 11.5px; color: var(--ink); }
+.post-type  { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 1px; }
+
+.num-bold {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+/* ---- SCROLL BAR ---- */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ---- FOOTER ---- */
+.footer {
+  margin-top: 8px;
+  padding: 18px 40px;
+  border-top: 2px solid var(--ink);
+  background: var(--white);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.footer a { color: var(--accent); text-decoration: none; }
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 1100px) {
+  .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+  .col-3-2, .col-2-1, .col-1-1, .col-3 { grid-template-columns: 1fr; }
+  .main { padding: 20px; }
+  .header { padding: 0 20px; }
+}
+
+@media (max-width: 640px) {
+  .kpi-strip { grid-template-columns: 1fr 1fr; }
+  .campaign-grid { grid-template-columns: 1fr; }
+  .tab-nav { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">NAV<span>VIS</span></div>
+    <div class="header-divider"></div>
+    <div class="header-subtitle">EMEA Field Marketing · Q1 2025</div>
+  </div>
+  <div class="header-right">
+    <nav class="tab-nav">
+      <button class="tab-btn active" onclick="showTab(this,'overview')">Overview</button>
+      <button class="tab-btn" onclick="showTab(this,'events')">Events</button>
+      <button class="tab-btn" onclick="showTab(this,'campaigns')">Campaigns</button>
+      <button class="tab-btn" onclick="showTab(this,'csat')">CSAT</button>
+    </nav>
+    <div class="live-chip"><div class="live-dot"></div>Live</div>
+  </div>
+</header>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  Field Marketing &rsaquo; EMEA &rsaquo; <strong>Q1 2025 Dashboard</strong>
+  &nbsp;&nbsp;·&nbsp;&nbsp; Last updated: 14 Mar 2025 &nbsp;&nbsp;·&nbsp;&nbsp; Owner: <strong>Shariq Aziz</strong>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip" id="kpiStrip">
+    <div class="kpi-cell">
+      <div class="kpi-label">Events This Quarter</div>
+      <div class="kpi-value" id="kv1">12</div>
+      <div class="kpi-delta up">↑ 3 vs Q4 2024</div>
+      <div class="kpi-bar" style="width:72%"></div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Total Registrations</div>
+      <div class="kpi-value" id="kv2">1<span class="unit">.</span>84<span class="unit">K</span></div>
+      <div class="kpi-delta up">↑ 18% vs Q4</div>
+      <div class="kpi-bar" style="width:58%"></div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Avg CSAT Score</div>
+      <div class="kpi-value" id="kv3">4.3<span class="unit">/5</span></div>
+      <div class="kpi-delta up">↑ 0.2 vs Q4</div>
+      <div class="kpi-bar" style="width:86%"></div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Email Open Rate</div>
+      <div class="kpi-value" id="kv4">38<span class="unit">%</span></div>
+      <div class="kpi-delta up">↑ 4pp vs Q4</div>
+      <div class="kpi-bar" style="width:45%"></div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Survey Response Rate</div>
+      <div class="kpi-value" id="kv5">61<span class="unit">%</span></div>
+      <div class="kpi-delta neutral">→ Stable</div>
+      <div class="kpi-bar" style="width:61%"></div>
+    </div>
+  </div>
+
+  <!-- ROW 1: Event Calendar + CSAT Overview -->
+  <div class="grid-row col-3-2">
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">EMEA Event Pipeline</div>
+          <div class="card-sub">Roadshows · Trade Shows · Digital Meetups — Q1 2025</div>
+        </div>
+        <div class="chip chip-red">12 Events</div>
+      </div>
+      <table class="event-table">
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Type</th>
+            <th>Registrations</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="event-name">NavVis Munich Roadshow</div>
+              <div class="event-type">Flagship · In-person</div>
+            </td>
+            <td style="font-size:11px;color:var(--ink2);font-weight:500;">Jan 15</td>
+            <td><span class="flag">🇩🇪 Munich</span></td>
+            <td><span class="chip chip-red">Roadshow</span></td>
+            <td style="font-family:'Bebas Neue';font-size:17px;">312</td>
+            <td><span class="status-badge s-completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="event-name">HANNOVER MESSE Preview</div>
+              <div class="event-type">Trade Show · Exhibitor</div>
+            </td>
+            <td style="font-size:11px;color:var(--ink2);font-weight:500;">Jan 28</td>
+            <td><span class="flag">🇩🇪 Hannover</span></td>
+            <td><span class="chip chip-blue">Trade Show</span></td>
+            <td style="font-family:'Bebas Neue';font-size:17px;">487</td>
+            <td><span class="status-badge s-completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="event-name">Digital Factory Webinar</div>
+              <div class="event-type">Digital · Lead Gen</div>
+            </td>
+            <td style="font-size:11px;color:var(--ink2);font-weight:500;">Feb 6</td>
+            <td><span class="flag">🌐 Online</span></td>
+            <td><span class="chip chip-green">Webinar</span></td>
+            <td style="font-family:'Bebas Neue';font-size:17px;">218</td>
+            <td><span class="status-badge s-completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="event-name">Paris AEC Meetup</div>
+              <div class="event-type">Local Meetup · Community</div>
+            </td>
+            <td style="font-size:11px;color:var(--ink2);font-weight:500;">Feb 19</td>
+            <td><span class="flag">🇫🇷 Paris</span></td>
+            <td><span class="chip chip-grey">Meetup</span></td>
+            <td style="font-family:'Bebas Neue';font-size:17px;">94</td>
+            <td><span class="status-badge s-completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="event-name">Amsterdam Smart Mfg Summit</div>
+              <div class="event-type">Conference · Speaking Slot</div>
+            </td>
+            <td style="font-size:11px;color:var(--ink2);font-weight:500;">Mar 5</td>
+            <td><span class="flag">🇳🇱 Amsterdam</span></td>
+            <td><span class="chip chip-blue">Conference</span></td>
+            <td style="font-family:'Bebas Neue';font-size:17px;">276</td>
+            <td><span class="status-badge s-live">Live</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="event-name">EMEA Customer Roundtable</div>
+              <div class="event-type">Customer Success · Invite-only</div>
+            </td>
+            <td style="font-size:11px;color:var(--ink2);font-weight:500;">Mar 20</td>
+            <td><span class="flag">🇩🇪 Munich</span></td>
+            <td><span class="chip chip-green">Customer</span></td>
+            <td style="font-family:'Bebas Neue';font-size:17px;">60</td>
+            <td><span class="status-badge s-confirmed">Confirmed</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="event-name">Milan Industry 4.0 Expo</div>
+              <div class="event-type">Trade Show · Exhibitor</div>
+            </td>
+            <td style="font-size:11px;color:var(--ink2);font-weight:500;">Mar 27</td>
+            <td><span class="flag">🇮🇹 Milan</span></td>
+            <td><span class="chip chip-blue">Trade Show</span></td>
+            <td style="font-family:'Bebas Neue';font-size:17px;">—</td>
+            <td><span class="status-badge s-planning">Planning</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">CSAT Overview</div>
+          <div class="card-sub">Post-event survey · 1,124 responses</div>
+        </div>
+        <div class="chip chip-green">4.3 / 5</div>
+      </div>
+      <div class="csat-ring-wrap">
+        <div class="csat-ring-chart">
+          <canvas id="csatRing"></canvas>
+          <div class="csat-ring-label">
+            <div class="csat-score-big">4.3</div>
+            <div class="csat-score-sub">Avg CSAT</div>
+          </div>
+        </div>
+        <div class="csat-breakdown">
+          <div class="csat-row">
+            <div class="csat-row-label">Excellent</div>
+            <div class="csat-track"><div class="csat-fill g" id="cf1" style="width:0%"></div></div>
+            <div class="csat-pct">54%</div>
+          </div>
+          <div class="csat-row">
+            <div class="csat-row-label">Good</div>
+            <div class="csat-track"><div class="csat-fill b" id="cf2" style="width:0%"></div></div>
+            <div class="csat-pct">28%</div>
+          </div>
+          <div class="csat-row">
+            <div class="csat-row-label">Neutral</div>
+            <div class="csat-track"><div class="csat-fill" id="cf3" style="width:0%;background:var(--yellow)"></div></div>
+            <div class="csat-pct">12%</div>
+          </div>
+          <div class="csat-row">
+            <div class="csat-row-label">Poor</div>
+            <div class="csat-track"><div class="csat-fill" id="cf4" style="width:0%;background:var(--accent)"></div></div>
+            <div class="csat-pct">6%</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <div class="card-title" style="font-size:13px;margin-bottom:14px;">CSAT Trend by Event</div>
+        <div class="chart-wrap h140">
+          <canvas id="csatTrend"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: Digital Campaigns + LinkedIn Content -->
+  <div class="grid-row col-1-1">
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Digital Campaigns</div>
+          <div class="card-sub">Email invitations · Follow-up sequences · Landing pages</div>
+        </div>
+        <div class="chip chip-blue">Q1 Active</div>
+      </div>
+      <div class="campaign-grid">
+        <div class="campaign-card">
+          <div class="campaign-card-accent"></div>
+          <div class="cc-title">Munich Roadshow Invite</div>
+          <div class="cc-sub">3-touch email sequence · Jan 2025</div>
+          <div class="cc-stats">
+            <div><div class="cc-stat-val">41%</div><div class="cc-stat-lbl">Open Rate</div></div>
+            <div><div class="cc-stat-val">312</div><div class="cc-stat-lbl">Registrations</div></div>
+            <div><div class="cc-stat-val">9.2%</div><div class="cc-stat-lbl">CTR</div></div>
+          </div>
+        </div>
+        <div class="campaign-card">
+          <div class="campaign-card-accent g"></div>
+          <div class="cc-title">Digital Factory Webinar</div>
+          <div class="cc-sub">LinkedIn + Email · Feb 2025</div>
+          <div class="cc-stats">
+            <div><div class="cc-stat-val">35%</div><div class="cc-stat-lbl">Open Rate</div></div>
+            <div><div class="cc-stat-val">218</div><div class="cc-stat-lbl">Registrations</div></div>
+            <div><div class="cc-stat-val">7.8%</div><div class="cc-stat-lbl">CTR</div></div>
+          </div>
+        </div>
+        <div class="campaign-card">
+          <div class="campaign-card-accent b"></div>
+          <div class="cc-title">HANNOVER MESSE Promo</div>
+          <div class="cc-sub">Social + Email · Jan 2025</div>
+          <div class="cc-stats">
+            <div><div class="cc-stat-val">38%</div><div class="cc-stat-lbl">Open Rate</div></div>
+            <div><div class="cc-stat-val">487</div><div class="cc-stat-lbl">Registrations</div></div>
+            <div><div class="cc-stat-val">11.4%</div><div class="cc-stat-lbl">CTR</div></div>
+          </div>
+        </div>
+        <div class="campaign-card">
+          <div class="campaign-card-accent y"></div>
+          <div class="cc-title">Customer Roundtable</div>
+          <div class="cc-sub">Invite-only · Personalized · Mar 2025</div>
+          <div class="cc-stats">
+            <div><div class="cc-stat-val">68%</div><div class="cc-stat-lbl">Open Rate</div></div>
+            <div><div class="cc-stat-val">60</div><div class="cc-stat-lbl">Confirmed</div></div>
+            <div><div class="cc-stat-val">100%</div><div class="cc-stat-lbl">Accept Rate</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">LinkedIn Content Performance</div>
+          <div class="card-sub">Event promotions · Company updates · Q1 posts</div>
+        </div>
+        <div class="chip chip-blue">Sprout Social</div>
+      </div>
+      <table class="linkedin-table">
+        <thead>
+          <tr>
+            <th>Post</th>
+            <th>Impressions</th>
+            <th>Engagement</th>
+            <th>Clicks</th>
+            <th>Leads</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="post-title">Munich Roadshow Recap</div>
+              <div class="post-type">Event Promo · Image</div>
+            </td>
+            <td><span class="num-bold">14.2K</span></td>
+            <td><span class="num-bold">6.8%</span></td>
+            <td><span class="num-bold">312</span></td>
+            <td><span class="num-bold">28</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="post-title">Digital Twin Explained</div>
+              <div class="post-type">Thought Leadership</div>
+            </td>
+            <td><span class="num-bold">21.7K</span></td>
+            <td><span class="num-bold">9.1%</span></td>
+            <td><span class="num-bold">486</span></td>
+            <td><span class="num-bold">41</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="post-title">HANNOVER MESSE Preview</div>
+              <div class="post-type">Event Promo · Video</div>
+            </td>
+            <td><span class="num-bold">18.4K</span></td>
+            <td><span class="num-bold">7.4%</span></td>
+            <td><span class="num-bold">394</span></td>
+            <td><span class="num-bold">35</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="post-title">Customer Story: Bosch</div>
+              <div class="post-type">Case Study · Carousel</div>
+            </td>
+            <td><span class="num-bold">31.0K</span></td>
+            <td><span class="num-bold">11.2%</span></td>
+            <td><span class="num-bold">712</span></td>
+            <td><span class="num-bold">67</span></td>
+          </tr>
+          <tr>
+            <td>
+              <div class="post-title">Amsterdam Summit Invite</div>
+              <div class="post-type">Event Promo · Link</div>
+            </td>
+            <td><span class="num-bold">9.8K</span></td>
+            <td><span class="num-bold">5.2%</span></td>
+            <td><span class="num-bold">198</span></td>
+            <td><span class="num-bold">19</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:20px;">
+        <div class="chart-wrap h140">
+          <canvas id="linkedinChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 3: Customer Feedback Surveys + Registrations Trend -->
+  <div class="grid-row col-2-1">
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Customer Feedback Surveys</div>
+          <div class="card-sub">Post-event NPS + CSAT collection · Q1 2025</div>
+        </div>
+        <div class="chip chip-green">61% Response Rate</div>
+      </div>
+      <div class="survey-list">
+        <div class="survey-item">
+          <div>
+            <div class="survey-name">Munich Roadshow — Post-Event Survey</div>
+            <div class="survey-meta">Deployed Jan 17 · Closed Jan 24 · 218 / 312 responses</div>
+          </div>
+          <div class="survey-metrics">
+            <div><div class="survey-metric-val">70%</div><div class="survey-metric-lbl">Response</div></div>
+            <div><div class="survey-metric-val">4.4</div><div class="survey-metric-lbl">CSAT</div></div>
+          </div>
+          <div class="nps-ring high">+52</div>
+        </div>
+        <div class="survey-item">
+          <div>
+            <div class="survey-name">HANNOVER MESSE — Booth Experience</div>
+            <div class="survey-meta">Deployed Jan 29 · Closed Feb 5 · 291 / 487 responses</div>
+          </div>
+          <div class="survey-metrics">
+            <div><div class="survey-metric-val">60%</div><div class="survey-metric-lbl">Response</div></div>
+            <div><div class="survey-metric-val">4.2</div><div class="survey-metric-lbl">CSAT</div></div>
+          </div>
+          <div class="nps-ring high">+44</div>
+        </div>
+        <div class="survey-item">
+          <div>
+            <div class="survey-name">Digital Factory Webinar — Content Quality</div>
+            <div class="survey-meta">Deployed Feb 7 · Closed Feb 14 · 141 / 218 responses</div>
+          </div>
+          <div class="survey-metrics">
+            <div><div class="survey-metric-val">65%</div><div class="survey-metric-lbl">Response</div></div>
+            <div><div class="survey-metric-val">4.5</div><div class="survey-metric-lbl">CSAT</div></div>
+          </div>
+          <div class="nps-ring high">+58</div>
+        </div>
+        <div class="survey-item">
+          <div>
+            <div class="survey-name">Paris AEC Meetup — Attendee Feedback</div>
+            <div class="survey-meta">Deployed Feb 20 · Closed Feb 27 · 51 / 94 responses</div>
+          </div>
+          <div class="survey-metrics">
+            <div><div class="survey-metric-val">54%</div><div class="survey-metric-lbl">Response</div></div>
+            <div><div class="survey-metric-val">4.1</div><div class="survey-metric-lbl">CSAT</div></div>
+          </div>
+          <div class="nps-ring mid">+31</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Registrations by Event Type</div>
+          <div class="card-sub">Q1 2025 breakdown</div>
+        </div>
+      </div>
+      <div class="chart-wrap h180">
+        <canvas id="regByType"></canvas>
+      </div>
+      <div style="margin-top:20px;">
+        <div class="card-title" style="font-size:13px;margin-bottom:12px;">Weekly Registration Pace</div>
+        <div class="chart-wrap h140">
+          <canvas id="regPace"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div>Shariq Aziz · Portfolio Project · EMEA Field Marketing Dashboard · NavVis</div>
+  <div><a href="https://linkedin.com/in/shariq-aziz-9a779521b">LinkedIn ↗</a></div>
+</footer>
+
+<script>
+// ---- CHART DEFAULTS ----
+Chart.defaults.font.family = "'Archivo', sans-serif";
+Chart.defaults.font.size = 10;
+Chart.defaults.color = '#8a8a8a';
+
+const INK = '#0f0f0f';
+const RED = '#d4410b';
+const GREEN = '#1a6b3c';
+const BLUE = '#1648a0';
+const YELLOW = '#f5c842';
+const BORDER = '#e0ddd7';
+const BG2 = '#f9f8f5';
+
+// ---- CSAT RING ----
+const csatCtx = document.getElementById('csatRing').getContext('2d');
+new Chart(csatCtx, {
+  type: 'doughnut',
+  data: {
+    datasets: [{
+      data: [54, 28, 12, 6],
+      backgroundColor: [GREEN, BLUE, YELLOW, RED],
+      borderWidth: 0,
+      hoverOffset: 3
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '76%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: INK,
+        padding: 8,
+        callbacks: { label: ctx => ` ${['Excellent','Good','Neutral','Poor'][ctx.dataIndex]}: ${ctx.raw}%` }
+      }
+    }
+  }
+});
+
+// ---- CSAT TREND ----
+const evtLabels = ['Munich', 'HANNOVER', 'Webinar', 'Paris'];
+const csatScores = [4.4, 4.2, 4.5, 4.1];
+const csatCtx2 = document.getElementById('csatTrend').getContext('2d');
+new Chart(csatCtx2, {
+  type: 'bar',
+  data: {
+    labels: evtLabels,
+    datasets: [{
+      label: 'CSAT Score',
+      data: csatScores,
+      backgroundColor: [GREEN, BLUE, RED, YELLOW],
+      borderRadius: 2,
+      barThickness: 28,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: INK,
+        padding: 8,
+        callbacks: { label: ctx => ` CSAT: ${ctx.raw} / 5` }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 9 } } },
+      y: {
+        min: 3.5, max: 5,
+        grid: { color: BORDER },
+        border: { display: false },
+        ticks: { callback: v => v.toFixed(1) }
+      }
+    }
+  }
+});
+
+// ---- LINKEDIN CHART ----
+const linkedinCtx = document.getElementById('linkedinChart').getContext('2d');
+new Chart(linkedinCtx, {
+  type: 'bar',
+  data: {
+    labels: ['Munich Recap', 'Digital Twin', 'HANNOVER', 'Bosch Story', 'Amsterdam'],
+    datasets: [
+      {
+        label: 'Impressions (K)',
+        data: [14.2, 21.7, 18.4, 31.0, 9.8],
+        backgroundColor: 'rgba(22,72,160,0.12)',
+        borderColor: BLUE,
+        borderWidth: 1.5,
+        borderRadius: 2,
+        yAxisID: 'y',
+      },
+      {
+        label: 'Leads',
+        data: [28, 41, 35, 67, 19],
+        type: 'line',
+        borderColor: RED,
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        pointBackgroundColor: RED,
+        pointRadius: 4,
+        tension: 0.4,
+        yAxisID: 'y2',
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'top',
+        align: 'end',
+        labels: { boxWidth: 8, boxHeight: 8, padding: 14, font: { size: 9 } }
+      },
+      tooltip: { backgroundColor: INK, padding: 8 }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 9 } } },
+      y:  { grid: { color: BORDER }, border: { display: false }, position: 'left',  ticks: { callback: v => v + 'K' } },
+      y2: { grid: { display: false }, border: { display: false }, position: 'right', ticks: { callback: v => v } }
+    }
+  }
+});
+
+// ---- REGISTRATIONS BY TYPE ----
+const regByTypeCtx = document.getElementById('regByType').getContext('2d');
+new Chart(regByTypeCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Trade Shows', 'Roadshows', 'Webinars', 'Meetups', 'Roundtable'],
+    datasets: [{
+      data: [487, 312, 218, 94, 60],
+      backgroundColor: [BLUE, RED, GREEN, YELLOW, '#9b59b6'],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: {
+        position: 'right',
+        labels: { boxWidth: 10, boxHeight: 10, padding: 12, font: { size: 10 } }
+      },
+      tooltip: { backgroundColor: INK, padding: 8 }
+    }
+  }
+});
+
+// ---- WEEKLY REGISTRATION PACE ----
+const weeks = ['W1 Jan','W2 Jan','W3 Jan','W4 Jan','W1 Feb','W2 Feb','W3 Feb','W4 Feb','W1 Mar','W2 Mar'];
+const regPaceCtx = document.getElementById('regPace').getContext('2d');
+new Chart(regPaceCtx, {
+  type: 'line',
+  data: {
+    labels: weeks,
+    datasets: [{
+      label: 'Registrations',
+      data: [42, 98, 187, 310, 380, 510, 620, 790, 910, 1047],
+      borderColor: INK,
+      backgroundColor: 'rgba(15,15,15,0.05)',
+      borderWidth: 2,
+      pointRadius: 3,
+      pointBackgroundColor: INK,
+      tension: 0.4,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: INK, padding: 8 }
+    },
+    scales: {
+      x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 6, font: { size: 9 } } },
+      y: { grid: { color: BORDER }, border: { display: false } }
+    }
+  }
+});
+
+// ---- CSAT BAR ANIMATION ----
+setTimeout(() => {
+  document.getElementById('cf1').style.width = '54%';
+  document.getElementById('cf2').style.width = '28%';
+  document.getElementById('cf3').style.width = '12%';
+  document.getElementById('cf4').style.width = '6%';
+}, 400);
+
+// ---- TAB SWITCHING ----
+const tabSections = {
+  overview: ['kpiStrip'],
+  events: [],
+  campaigns: [],
+  csat: []
+};
+
+function showTab(btn, tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // All content stays visible in this demo — tabs update breadcrumb
+  document.querySelector('.breadcrumb strong').textContent =
+    tab.charAt(0).toUpperCase() + tab.slice(1) + ' — Q1 2025';
+}
+</script>
+</body>
+</html>
